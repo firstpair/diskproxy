@@ -262,7 +262,13 @@ scripts/install.sh --config configs/pmp.json
 The installer preserves an existing default config; the
 [PMP guide](https://github.com/firstpair/diskproxy/blob/main/plugins/pmp/README.md)
 explains explicit config selection when one is already present. Once the PMP
-config is the default, a new card needs one setup command:
+config is the default, a new card needs no setup command of its own.
+`diskproxy start` registers a card it hasn't seen before, prints
+`New card: registering it with diskproxy-server...`, and then starts its view.
+The card no longer needs to be named either: when the configured card isn't
+mounted, diskproxy uses the one camera card that is.
+
+Registration is the same step the bare command performs:
 
 ```sh
 diskproxy-server
@@ -270,8 +276,8 @@ diskproxy-server
 
 It loads the default config, assumes the Mac's current UTC offset for the new
 mount, selects UTC for a new card without history, writes the marker/profile,
-and exits. If `diskproxy start` encounters an unregistered card first, its normal
-message is simply:
+and exits. Only if that registration fails does `diskproxy start` print the
+error, followed by:
 
 ```text
 Run diskproxy-server.
@@ -283,8 +289,8 @@ the bare registration command on an established card reuses its profile.
 
 Initial offset inference has a clear boundary: if the computer's timezone changed
 *after* the card was mounted, the current offset may not describe that mount.
-Remount first or specify the known mount offset, for example
-`diskproxy-server --source-offset=+09:00`. An old card without a profile or usable
+Remount first, or register the card yourself with the known mount offset before
+`diskproxy start`, for example `diskproxy-server --source-offset=+09:00`. An old card without a profile or usable
 local history also needs its historical target convention supplied deliberately;
 it should not be casually assigned a new UTC identity.
 
@@ -623,6 +629,12 @@ source layout:
 A sidecar is rewritten only when a value changed, and each change is appended to
 `JOURNAL.jsonl` with the previous values.
 
+Two later changes made the ratings last. Clearing a rating, label or flag is
+captured too, where at first only a new value was. And captured ratings are
+served back after a restart, in the JPEGs and in the stand-in DNGs and TIFFs,
+so an application that reads the files sees what was written in an earlier
+session.
+
 ### Two ways to see a write
 
 The exFAT disk cannot tell diskproxy which file changed. The server hands
@@ -687,6 +699,14 @@ rate was probably measured on a kernel NFS client already damaged by the first
 hang. That is a hypothesis, not a finding, so NFS mode stays labelled
 experimental and the shadow file stays the default for real work. If it ever
 hangs again, the repro scripts are ready.
+
+## A library and a card at once
+
+Each config file now has its own view, so a photo library and a camera card can
+be mounted side by side, each started and stopped with its own `--config`. The
+card view also corrects more than it did: every camera file under `DCIM` gets
+the normalized time, videos and thumbnails included, and a card whose ingests
+span a daylight-saving change is covered as well as one that travelled.
 
 ## The limits matter to the workflow
 
