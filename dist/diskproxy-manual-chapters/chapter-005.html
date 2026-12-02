@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-10" />
+  <meta name="dcterms.date" content="2026-12-02" />
   <meta name="description" content="A complete guide to diskproxy, from everyday commands and configuration to writable views, camera-card ingest, preview libraries and writing plugins." />
   <title>New in 1.1</title>
   <style>
@@ -94,6 +94,12 @@ href="chapter-007.html#everyday-use">Everyday use</a>).</li>
 longer needs the card’s name: when the configured card isn’t mounted,
 diskproxy uses the one camera card that is (<a
 href="chapter-011.html#setting-up">Setting up</a>).</li>
+<li><strong>New cards register themselves.</strong>
+<code>diskproxy start</code> registers a card it hasn’t seen before and
+then starts its view, instead of asking you to run
+<code>diskproxy-server</code> first (<a
+href="chapter-011.html#registering-a-new-card">Registering a new
+card</a>).</li>
 <li><strong>Every camera file gets the corrected time,</strong> videos
 and thumbnails included, and a card whose ingests span a daylight-saving
 change is covered as well as one that travelled (<a

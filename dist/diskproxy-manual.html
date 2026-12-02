@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-10" />
+  <meta name="dcterms.date" content="2026-12-02" />
   <meta name="description" content="A complete guide to diskproxy, from everyday commands and configuration to writable views, camera-card ingest, preview libraries and writing plugins." />
   <title>The diskproxy Manual</title>
   <style>
@@ -112,7 +112,7 @@ img { max-width: 100%; height: auto; }
 <p class="subtitle">Virtual disks, NFS and WebDAV views that never write
 to the source</p>
 <p class="author">FirstPair contributors</p>
-<p class="date">2026-11-10</p>
+<p class="date">2026-12-02</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -157,8 +157,8 @@ and no kernel extension, FUSE driver or Python runtime is needed.</p>
 developers who want to adapt it. It covers installation, everyday
 commands, every configuration key, the three transports, writable views,
 two complete workflows, writing a plugin, the internal architecture,
-limits and troubleshooting. The <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/README.md">README</a>
-is the short version; the <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/docs/blog/diskproxy/post.md">project
+limits and troubleshooting. The <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/README.md">README</a>
+is the short version; the <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/docs/blog/diskproxy/post.md">project
 story</a> explains how the design came about.</p>
 <h2 data-number="1.1" id="where-it-fits"><span class="header-section-number">1.1</span> Where it fits</h2>
 <p>This book is one of nine on the FirstPair photo tools. Each owns one
@@ -300,6 +300,10 @@ each started and stopped with its own <code>--config</code> (<a href="#everyday-
 <li><strong>Whichever card is mounted.</strong> The card ingest no
 longer needs the card’s name: when the configured card isn’t mounted,
 diskproxy uses the one camera card that is (<a href="#setting-up">Setting up</a>).</li>
+<li><strong>New cards register themselves.</strong>
+<code>diskproxy start</code> registers a card it hasn’t seen before and
+then starts its view, instead of asking you to run
+<code>diskproxy-server</code> first (<a href="#registering-a-new-card">Registering a new card</a>).</li>
 <li><strong>Every camera file gets the corrected time,</strong> videos
 and thumbnails included, and a card whose ingests span a daylight-saving
 change is covered as well as one that travelled (<a href="#the-problem">The problem</a>).</li>
@@ -587,7 +591,7 @@ and applications that work with folders rather than disks:</p>
 <code>http://127.0.0.1:PORT/TOKEN/</code>; treat the URL as a password.
 It implements <code>OPTIONS</code>, <code>PROPFIND</code> with depth 0
 or 1, <code>GET</code> and <code>HEAD</code> with single byte ranges,
-and rejects every other method with <code>403</code>. The <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/docs/webdav.md">transport
+and rejects every other method with <code>403</code>. The <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/docs/webdav.md">transport
 guide</a> lists the supported properties and limits.</p>
 <h2 data-number="1.8" id="writable-views"><span class="header-section-number">1.8</span> Writable views</h2>
 <p>Some applications write metadata into the files they show: Photo
@@ -675,7 +679,7 @@ which is how <code>diskproxy stop</code> ends it, it passes everything
 still pending before exiting.</p>
 <h2 data-number="1.9" id="workflow-camera-card-ingest-with-photo-mechanic-plus"><span class="header-section-number">1.9</span> Workflow: camera-card ingest
 with Photo Mechanic Plus</h2>
-<p>This is the workflow diskproxy was first written for. The <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/plugins/pmp/README.md">PMP
+<p>This is the workflow diskproxy was first written for. The <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/plugins/pmp/README.md">PMP
 guide</a> is the complete reference.</p>
 <h3 data-number="1.9.1" id="the-problem"><span class="header-section-number">1.9.1</span> The problem</h3>
 <p>Photo Mechanic Plus records each ingested file’s path, size and
@@ -719,11 +723,15 @@ timezone the Mac is currently set to:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">diskproxy-server</span></span></code></pre></div>
 <p>With no command, <code>diskproxy-server</code> registers the card: it
 writes <code>.pmingest.dat</code> if it is absent and the profile
-<code>.pmp-ingest-proxy.json</code> to the card, and exits. If you run
-<code>diskproxy start</code> on an unregistered card, it simply prints
+<code>.pmp-ingest-proxy.json</code> to the card, and exits.
+<code>diskproxy start</code> does this for you: on an unregistered card
+it prints
+<code>New card: registering it with diskproxy-server...</code>,
+registers the card the same way and then starts its view. Only if that
+registration fails does it print the error and
 <code>Run diskproxy-server.</code> If the Mac’s timezone changed while
-the card stayed mounted, remount it first, or give the offset it was
-mounted in:</p>
+the card stayed mounted, remount it first, or register it yourself with
+the offset it was mounted in before <code>diskproxy start</code>:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">diskproxy-server</span> <span class="at">--source-offset</span><span class="op">=</span>+09:00</span></code></pre></div>
 <p>Running the command again on a registered card reuses its profile
 unchanged. <code>--register</code> deliberately refreshes the samples
@@ -743,7 +751,7 @@ ingested files.</p>
 <h2 data-number="1.10" id="workflow-a-photo-library-served-from-its-previews"><span class="header-section-number">1.10</span> Workflow: a photo library
 served from its previews</h2>
 <p>The <code>previews</code> plugin builds a browsable library out of
-files that already exist. Its <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/plugins/previews/README.md">guide</a>
+files that already exist. Its <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/plugins/previews/README.md">guide</a>
 is the complete reference; this section walks through a whole setup.</p>
 <h3 data-number="1.10.1" id="the-idea"><span class="header-section-number">1.10.1</span> The idea</h3>
 <p>Suppose your originals are offline, but you have two smaller things
@@ -1020,8 +1028,8 @@ in 6,521 folders scanned in 111 seconds on a busy machine (load average
 trait from <code>diskproxy-core</code> and is linked into the
 application at build time. There is no dynamic loading: adding a plugin
 means adding a crate and registering it in <code>src/main.rs</code>. The
-<a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/docs/plugins.md">plugin
-guide</a> gives every step, and the <a href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/examples/hide-plugin/README.md">hide
+<a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/docs/plugins.md">plugin
+guide</a> gives every step, and the <a href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/examples/hide-plugin/README.md">hide
 example</a> is a complete, compiled reference with a patch that
 registers it.</p>
 <h3 data-number="1.11.1" id="the-trait"><span class="header-section-number">1.11.1</span> The trait</h3>
@@ -1253,7 +1261,9 @@ localhost capability.</li>
 <tbody>
 <tr>
 <td><code>Run diskproxy-server.</code></td>
-<td>The camera card is not registered; see <a href="#registering-a-new-card">Registering a new card</a></td>
+<td><code>diskproxy start</code> could not register the new card; read
+the error above it and see <a href="#registering-a-new-card">Registering
+a new card</a></td>
 </tr>
 <tr>
 <td><code>A view for NAME is already running.</code></td>

@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="FirstPair contributors" />
-  <meta name="dcterms.date" content="2026-11-10" />
+  <meta name="dcterms.date" content="2026-12-02" />
   <meta name="description" content="A complete guide to diskproxy, from everyday commands and configuration to writable views, camera-card ingest, preview libraries and writing plugins." />
   <title>Workflow: camera-card ingest with Photo Mechanic Plus</title>
   <style>
@@ -124,7 +124,7 @@ id="workflow-camera-card-ingest-with-photo-mechanic-plus"><span
 class="header-section-number">1.9</span> Workflow: camera-card ingest
 with Photo Mechanic Plus</h2>
 <p>This is the workflow diskproxy was first written for. The <a
-href="https://github.com/firstpair/diskproxy/blob/82a80318036b6ab4378845e11d3471aaab82f722/plugins/pmp/README.md">PMP
+href="https://github.com/firstpair/diskproxy/blob/3151268fa9e3362f3dfe9c217d6ae48164243178/plugins/pmp/README.md">PMP
 guide</a> is the complete reference.</p>
 <h3 data-number="1.9.1" id="the-problem"><span
 class="header-section-number">1.9.1</span> The problem</h3>
@@ -172,11 +172,15 @@ timezone the Mac is currently set to:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">diskproxy-server</span></span></code></pre></div>
 <p>With no command, <code>diskproxy-server</code> registers the card: it
 writes <code>.pmingest.dat</code> if it is absent and the profile
-<code>.pmp-ingest-proxy.json</code> to the card, and exits. If you run
-<code>diskproxy start</code> on an unregistered card, it simply prints
+<code>.pmp-ingest-proxy.json</code> to the card, and exits.
+<code>diskproxy start</code> does this for you: on an unregistered card
+it prints
+<code>New card: registering it with diskproxy-server...</code>,
+registers the card the same way and then starts its view. Only if that
+registration fails does it print the error and
 <code>Run diskproxy-server.</code> If the Mac’s timezone changed while
-the card stayed mounted, remount it first, or give the offset it was
-mounted in:</p>
+the card stayed mounted, remount it first, or register it yourself with
+the offset it was mounted in before <code>diskproxy start</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">diskproxy-server</span> <span class="at">--source-offset</span><span class="op">=</span>+09:00</span></code></pre></div>
 <p>Running the command again on a registered card reuses its profile
 unchanged. <code>--register</code> deliberately refreshes the samples
